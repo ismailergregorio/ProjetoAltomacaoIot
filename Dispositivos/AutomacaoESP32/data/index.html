@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1930">
+  <title>ESP Manager</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [data-lucide],
+    .lucide {
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.8;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .brand-mark [data-lucide] {
+      width: 24px;
+      height: 24px;
+    }
+
+    .metric-icon [data-lucide],
+    .section-icon [data-lucide] {
+      width: 19px;
+      height: 19px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="ESP Manager - início">
+        <span class="brand-mark"><i data-lucide="cpu"></i></span>
+        <span><strong>ESP Manager</strong><small>ESP32 / ESP8266</small></span>
+      </a>
+      <div class="side-label">GERENCIAMENTO</div>
+      <nav class="side-nav" aria-label="Navegação principal">
+        <button class="nav-link active" data-page="dashboard"><i data-lucide="layout-dashboard"></i> Painel</button>
+        <button class="nav-link" data-page="wifi"><i data-lucide="wifi"></i> Wi-Fi</button>
+        <button class="nav-link" data-page="mqtt"><i data-lucide="radio-tower"></i> MQTT</button>
+        <button class="nav-link" data-page="telemetry"><i data-lucide="activity"></i> Telemetria</button>
+        <button class="nav-link" data-page="system"><i data-lucide="settings"></i> Sistema</button>
+      </nav>
+      <div class="sidebar-device">
+        <div class="device-chip">ESP</div>
+        <div><strong id="side-device">Dispositivo</strong><small id="side-ip">192.168.4.1</small></div>
+        <span class="online-dot" id="side-dot"></span>
+      </div>
+      <div class="sidebar-foot">ESP Manager <span>v1.0.0</span></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button menu-toggle" id="menu-toggle" aria-label="Abrir menu"><i
+            data-lucide="menu"></i></button>
+        <div class="top-title"><span class="eyebrow">GERENCIAMENTO DO DISPOSITIVO</span>
+          <h1 id="page-title">Painel de controle</h1>
+        </div>
+        <div class="top-actions">
+          <span class="connection-pill" id="connection-pill"><i></i><span>Verificando</span></span>
+          <button class="icon-button" id="refresh-button" title="Atualizar dados" aria-label="Atualizar"><i
+              data-lucide="refresh-cw"></i></button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="page active" id="page-dashboard">
+          <div class="welcome-row">
+            <div>
+              <h2>Visão geral</h2>
+              <p>Acompanhe o estado e a conectividade do seu dispositivo.</p>
+            </div>
+            <span class="live-label"><i></i> Atualização automática</span>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card">
+              <div class="metric-head"><b class="metric-icon"><i data-lucide="cpu"></i></b><span>Dispositivo</span>
+              </div><strong id="metric-device">--</strong><small id="metric-model">Modelo não identificado</small>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head"><b class="metric-icon"><i
+                    data-lucide="clock-3"></i></b><span>Tempo ligado</span></div><strong id="metric-uptime">--</strong><small>Desde a última
+                inicialização</small>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head"><b class="metric-icon"><i
+                    data-lucide="database"></i></b><span>Memória livre</span></div><strong id="metric-heap">--</strong>
+              <div class="progress-track"><span id="heap-bar"></span></div><small id="heap-detail">Aguardando
+                dados</small>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head">
+                <b class="metric-icon">
+                  <i data-lucide="users"></i>
+                </b>
+                <span>Clientes no AP</span>
+              </div>
+              <strong id="metric-clients">--</strong>
+              <small>Dispositivosconectados</small>
+            </article>
+          </div>
+          <div class="panel-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <div><span class="section-icon"><i data-lucide="wifi"></i></span>
+                  <h3>Conexão Wi-Fi</h3>
+                </div><span class="state-badge neutral" id="wifi-state">Verificando</span>
+              </div>
+              <div class="detail-list">
+                <div><span>Modo</span><strong id="wifi-mode">Access Point</strong></div>
+                <div><span>SSID</span><strong id="wifi-ssid">--</strong></div>
+                <div><span>Endereço IP</span><strong id="wifi-ip">192.168.4.1</strong></div>
+                <div><span>Sinal</span><strong id="wifi-rssi">--</strong></div>
+              </div>
+              <button class="button button-outline full" data-go="wifi">Configurar Wi-Fi <i
+                  data-lucide="arrow-right"></i></button>
+            </article>
+            <article class="panel">
+              <div class="panel-heading">
+                <div><span class="section-icon"><i data-lucide="radio-tower"></i></span>
+                  <h3>Conexão MQTT</h3>
+                </div><span class="state-badge neutral" id="mqtt-state">Não configurado</span>
+              </div>
+              <div class="detail-list">
+                <div><span>Broker</span><strong id="mqtt-host">--</strong></div>
+                <div><span>Porta</span><strong id="mqtt-port">1883</strong></div>
+                <div><span>Tópico de publicação</span><strong id="mqtt-pub">--</strong></div>
+                <div><span>Tópico de assinatura</span><strong id="mqtt-sub">--</strong></div>
+              </div>
+              <button class="button button-outline full" data-go="mqtt">Configurar MQTT <i
+                  data-lucide="arrow-right"></i></button>
+            </article>
+          </div>
+          <article class="panel telemetry-preview">
+            <div class="panel-heading">
+              <div><span class="section-icon"><i data-lucide="radio-tower"></i></span>
+                <h3>Telemetria</h3>
+              </div><button class="text-button" data-go="telemetry">Ver detalhes <i
+                  data-lucide="arrow-right"></i></button>
+            </div>
+            <div class="telemetry-grid">
+              <div class="telemetry-item"><small>Intensidade Wi-Fi</small><strong id="telemetry-rssi">--</strong><span
+                  class="mini-bar"><i id="rssi-bar"></i></span></div>
+              <div class="telemetry-item"><small>Heap livre</small><strong id="telemetry-heap">--</strong><span
+                  class="muted">Memória dinâmica</span></div>
+              <div class="telemetry-item"><small>Uptime</small><strong id="telemetry-uptime">--</strong><span
+                  class="muted">Tempo ligado</span></div>
+              <div class="telemetry-item"><small>Última leitura</small><strong id="last-update">--</strong><span
+                  class="muted">Dados do dispositivo</span></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" id="page-wifi">
+          <div class="page-intro">
+            <h2>Configuração Wi-Fi</h2>
+            <p>Pesquise redes próximas e configure a conexão do dispositivo.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-heading">
+              <div><span class="section-icon"><i data-lucide="wifi"></i></span>
+                <h3>Redes disponíveis</h3>
+              </div><button class="button button-outline" id="scan-wifi"><i data-lucide="refresh-cw"></i> Buscar
+                redes</button>
+            </div>
+            <div id="network-list" class="network-list">
+              <div class="empty-state">Clique em “Buscar redes” para localizar redes Wi-Fi próximas.</div>
+            </div>
+          </div>
+          <div class="panel form-panel">
+            <div class="panel-heading">
+              <div><span class="section-icon"><i data-lucide="radio-tower"></i></span>
+                <h3>Conectar a uma rede</h3>
+              </div>
+            </div>
+            <form id="wifi-form">
+              <label for="wifi-name">Nome da rede (SSID)</label>
+              <input id="wifi-name" name="ssid" type="text" maxlength="32" placeholder="Digite ou selecione uma rede"
+                required>
+              <label for="wifi-password">Senha</label>
+              <div class="password-wrap"><input id="wifi-password" name="password" type="password" maxlength="64"
+                  placeholder="Senha da rede"><button type="button" class="password-toggle"
+                  data-toggle="wifi-password">Mostrar</button></div>
+              <div class="form-hint">Após salvar, o dispositivo tentará conectar à rede informada. Mantenha o acesso ao
+                dispositivo durante a configuração.</div>
+              <div class="form-actions"><button class="button button-primary" type="submit">Salvar e conectar</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="page" id="page-mqtt">
+          <div class="page-intro">
+            <h2>Configuração MQTT</h2>
+            <p>Informe os dados do broker para habilitar a comunicação MQTT.</p>
+          </div>
+          <div class="panel form-panel">
+            <div class="panel-heading">
+              <div><span class="section-icon"><i data-lucide="radio-tower"></i></span>
+                <h3>Servidor MQTT</h3>
+              </div><span class="state-badge neutral" id="mqtt-form-state">Aguardando configuração</span>
+            </div>
+            <form id="mqtt-form">
+              <div class="form-grid">
+                <div class="field-wide"><label for="mqtt-server">Endereço do broker</label><input id="mqtt-server"
+                    name="host" type="text" placeholder="Ex.: 192.168.1.10 ou broker.local" required></div>
+                <div><label for="mqtt-port-input">Porta</label><input id="mqtt-port-input" name="port" type="number"
+                    min="1" max="65535" value="1883" required></div>
+                <div><label for="mqtt-client">Client ID</label><input id="mqtt-client" name="clientId" type="text"
+                    placeholder="esp-device-01"></div>
+                <div><label for="mqtt-user">Usuário</label><input id="mqtt-user" name="username" type="text"
+                    placeholder="Usuário MQTT"></div>
+                <div><label for="mqtt-password">Senha</label>
+                  <div class="password-wrap"><input id="mqtt-password" name="password" type="password"
+                      placeholder="Senha MQTT"><button type="button" class="password-toggle"
+                      data-toggle="mqtt-password">Mostrar</button></div>
+                </div>
+                <div class="field-wide"><label for="mqtt-publish">Tópico de publicação</label><input id="mqtt-publish"
+                    name="publishTopic" type="text" placeholder="iot/dispositivo/status"></div>
+                <div class="field-wide"><label for="mqtt-subscribe">Tópico de assinatura</label><input
+                    id="mqtt-subscribe" name="subscribeTopic" type="text" placeholder="iot/dispositivo/comando"></div>
+              </div>
+              <div class="form-hint">As credenciais são enviadas ao dispositivo pela API local. Evite expor a interface
+                em redes não confiáveis.</div>
+              <div class="form-actions"><button class="button button-primary" type="submit">Salvar
+                  configuração</button><button class="button button-outline" type="button" id="test-mqtt">Testar
+                  conexão</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="page" id="page-telemetry">
+          <div class="page-intro">
+            <h2>Telemetria</h2>
+            <p>Indicadores atualizados periodicamente pelo dispositivo.</p>
+          </div>
+          <div class="metric-grid telemetry-page-grid">
+            <article class="metric-card">
+              <div class="metric-head"><span>Memória livre</span><b class="metric-icon cyan"><i
+                    data-lucide="memory-stick"></i></b></div><strong id="detail-heap">--</strong><small>Heap
+                disponível</small>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head"><span>Sinal Wi-Fi</span><b class="metric-icon green"><i
+                    data-lucide="signal"></i></b></div><strong id="detail-rssi">--</strong><small>Potência recebida
+                (dBm)</small>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head"><span>Tempo ligado</span><b class="metric-icon violet"><i
+                    data-lucide="clock-3"></i></b></div><strong id="detail-uptime">--</strong><small>Desde o
+                boot</small>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head"><span>Clientes AP</span><b class="metric-icon blue"><i data-lucide="cpu"></i></b>
+              </div><strong id="detail-clients">--</strong><small>Estações conectadas</small>
+            </article>
+          </div>
+          <article class="panel">
+            <div class="panel-heading">
+              <div><span class="section-icon"><i data-lucide="radio-tower"></i></span>
+                <h3>Estado da comunicação</h3>
+              </div>
+            </div>
+            <div class="detail-list">
+              <div><span>Servidor HTTP</span><strong id="http-status">--</strong></div>
+              <div><span>Wi-Fi externo</span><strong id="external-status">--</strong></div>
+              <div><span>MQTT</span><strong id="detail-mqtt-status">--</strong></div>
+              <div><span>Última atualização</span><strong id="detail-last-update">--</strong></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" id="page-system">
+          <div class="page-intro">
+            <h2>Sistema</h2>
+            <p>Informações técnicas e ações administrativas do dispositivo.</p>
+          </div>
+          <article class="panel">
+            <div class="panel-heading">
+              <div><span class="section-icon"><i data-lucide="cpu"></i></span>
+                <h3>Informações do dispositivo</h3>
+              </div>
+            </div>
+            <div class="detail-list">
+              <div><span>Plataforma</span><strong id="system-device">--</strong></div>
+              <div><span>Endereço IP do Access Point</span><strong id="system-ip">--</strong></div>
+              <div><span>Endereço MAC</span><strong id="system-mac">--</strong></div>
+              <div><span>Memória livre</span><strong id="system-heap">--</strong></div>
+              <div><span>Tempo ligado</span><strong id="system-uptime">--</strong></div>
+            </div>
+          </article>
+          <article class="panel danger-panel">
+            <div>
+              <h3>Reinicialização</h3>
+              <p>Reinicia o microcontrolador. A conexão com esta página será interrompida temporariamente.</p>
+            </div><button class="button button-danger" id="restart-device">Reiniciar dispositivo</button>
+          </article>
+        </section>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <footer class="page-footer">ESP Manager <span>•</span> Interface local de gerenciamento IoT</footer>
+      </div>
+    </main>
+  </div>
+  <div class="mobile-overlay" id="mobile-overlay"></div>
+  <script>
+    // Converte os elementos data-lucide em SVGs.
+    lucide.createIcons();
+  </script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>

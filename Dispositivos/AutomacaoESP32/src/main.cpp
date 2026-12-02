@@ -1,37 +1,59 @@
 
 #include <Arduino.h>
 
+#include "config/ConfigManager.h"
 #include "network/AccessPoint.h"
+#include "network/WiFiManager.h"
 #include "webserver/WebServerManager.h"
 
 const char* WIFI_SSID = "IOT-ESP32-001";
 const char* WIFI_PASSWORD = "IotConfig123";
 
+ConfigManager config;
+WiFiManager wifiManager;
+
 AccessPoint accessPoint(WIFI_SSID, WIFI_PASSWORD);
 
-WebServerManager webServer;
+WebServerManager webServer(
+    config,
+    wifiManager,
+    WIFI_SSID,
+    WIFI_PASSWORD
+);
 
 void setup() {
 
     Serial.begin(115200);
     delay(1000);
 
-    Serial.println();
-    Serial.println("================================");
-    Serial.println("         SISTEMA IOT");
-    Serial.println("================================");
+    Serial.println("Inicializando sistema IoT...");
 
-    if (accessPoint.begin()) {
+    config.begin();
 
-        webServer.begin();
+    // Inicia rede de configuração
+    accessPoint.begin();
 
-        Serial.println("Sistema pronto!");
-        Serial.println("Acesse: http://192.168.4.1");
+    wifiManager.setAccessPoint(
+        WIFI_SSID,
+        WIFI_PASSWORD
+    );
+
+    // Inicia servidor HTTP
+    webServer.begin();
+
+    // Recupera configuração salva
+    if (config.hasWiFiConfig()) {
+
+        Serial.println("Configuracao encontrada.");
+
+        wifiManager.connect(
+            config.getSSID(),
+            config.getPassword()
+        );
 
     } else {
 
-        Serial.println("Falha ao iniciar Access Point!");
-
+        Serial.println("Modo de configuracao ativo.");
     }
 }
 
@@ -39,4 +61,5 @@ void loop() {
 
     webServer.handleClient();
 
+    wifiManager.update();
 }
