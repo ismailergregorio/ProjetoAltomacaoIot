@@ -1,0 +1,1 @@
+Mudar senha usuario = docker exec -it iot-mosquitto mosquitto_passwd -c /mosquitto/config/passwordfile nome_usuario

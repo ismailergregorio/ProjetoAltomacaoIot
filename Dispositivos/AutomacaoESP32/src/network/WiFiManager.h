@@ -6,14 +6,68 @@
 #include <WiFi.h>
 
 class WiFiManager {
-
 private:
-
     bool connecting = false;
-    unsigned long connectionStart = 0;
+    bool apActive = true;
+    bool hasCredentials = false;
 
     String apSSID;
     String apPassword;
+
+    String staSSID;
+    String staPassword;
+
+    unsigned long connectionStart = 0;
+    unsigned long lastReconnectAttempt = 0;
+
+    unsigned int reconnectAttempts = 0;
+
+    const unsigned long connectionTimeout = 20000;
+    const unsigned long reconnectInterval = 10000;
+
+    const unsigned int maxReconnectAttempts = 3;
+
+    // Inicia ou restaura o Access Point
+    void startAccessPoint() {
+
+        if (apActive) return;
+
+        WiFi.mode(WIFI_AP_STA);
+
+        IPAddress localIP(192, 168, 4, 1);
+        IPAddress gateway(192, 168, 4, 1);
+        IPAddress subnet(255, 255, 255, 0);
+
+        WiFi.softAPConfig(localIP, gateway, subnet);
+
+        bool started = WiFi.softAP(
+            apSSID.c_str(),
+            apPassword.c_str()
+        );
+
+        if (started) {
+            apActive = true;
+
+            Serial.println("Access Point restaurado!");
+            Serial.print("IP: ");
+            Serial.println(WiFi.softAPIP());
+        } else {
+            Serial.println("Falha ao restaurar Access Point.");
+        }
+    }
+
+    // Desativa o Access Point
+    void stopAccessPoint() {
+
+        if (!apActive) return;
+
+        WiFi.softAPdisconnect(true);
+        WiFi.mode(WIFI_STA);
+
+        apActive = false;
+
+        Serial.println("Access Point encerrado.");
+    }
 
 public:
 
@@ -23,55 +77,101 @@ public:
     ) {
         apSSID = ssid;
         apPassword = password;
+
+        wifi_mode_t mode = WiFi.getMode();
+
+        apActive = (mode == WIFI_AP || mode == WIFI_AP_STA);
     }
 
+    // Inicia conexão com Wi-Fi externo
     void connect(
         const String& ssid,
         const String& password
     ) {
+        staSSID = ssid;
+        staPassword = password;
+
+        hasCredentials = true;
 
         WiFi.mode(WIFI_AP_STA);
 
-        WiFi.begin(ssid.c_str(), password.c_str());
+        WiFi.begin(
+            staSSID.c_str(),
+            staPassword.c_str()
+        );
 
         connecting = true;
         connectionStart = millis();
 
+        reconnectAttempts = 0;
+
         Serial.println("Conectando ao Wi-Fi externo...");
     }
 
+    // Gerencia conexão e reconexão
     void update() {
 
-        if (!connecting) return;
+        unsigned long now = millis();
 
+        // Verifica conexão estabelecida
         if (WiFi.status() == WL_CONNECTED) {
 
+            if (connecting || reconnectAttempts > 0) {
+                Serial.println("Wi-Fi conectado!");
+                Serial.print("IP: ");
+                Serial.println(WiFi.localIP());
+            }
+
             connecting = false;
+            reconnectAttempts = 0;
 
-            Serial.println("Wi-Fi conectado!");
-            Serial.println(WiFi.localIP());
-
-            WiFi.softAPdisconnect(true);
-            WiFi.mode(WIFI_STA);
+            stopAccessPoint();
 
             return;
         }
 
-        if (millis() - connectionStart >= 20000) {
+        // Aguarda a primeira tentativa de conexão
+        if (connecting) {
 
-            connecting = false;
+            if (now - connectionStart >= connectionTimeout) {
 
-            Serial.println("Falha na conexão Wi-Fi.");
-            Serial.println("Restaurando Access Point...");
+                connecting = false;
 
-            WiFi.disconnect();
+                Serial.println("Falha na conexao Wi-Fi.");
+                Serial.println("Restaurando Access Point...");
 
-            WiFi.mode(WIFI_AP);
+                startAccessPoint();
+            }
 
-            WiFi.softAP(
-                apSSID.c_str(),
-                apPassword.c_str()
-            );
+            return;
+        }
+
+        // Sem credenciais, não tenta reconectar
+        if (!hasCredentials) {
+            return;
+        }
+
+        // Aguarda o intervalo entre tentativas
+        if (now - lastReconnectAttempt < reconnectInterval) {
+            return;
+        }
+
+        lastReconnectAttempt = now;
+        reconnectAttempts++;
+
+        Serial.println("Wi-Fi desconectado!");
+        Serial.print("Tentativa de reconexao: ");
+        Serial.println(reconnectAttempts);
+
+        WiFi.reconnect();
+
+        // Após três tentativas, restaura o AP
+        if (reconnectAttempts >= maxReconnectAttempts) {
+
+            if (!apActive) {
+                Serial.println("Restaurando Access Point para configuracao...");
+                startAccessPoint();
+            }
         }
     }
 
@@ -81,6 +181,10 @@ public:
 
     bool isConnecting() {
         return connecting;
+    }
+
+    bool isAPActive() {
+        return apActive;
     }
 
     String getLocalIP() {

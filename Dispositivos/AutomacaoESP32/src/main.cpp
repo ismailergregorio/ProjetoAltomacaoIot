@@ -5,9 +5,20 @@
 #include "network/AccessPoint.h"
 #include "network/WiFiManager.h"
 #include "webserver/WebServerManager.h"
+#include "telemetry/TelemetryManager.h"
+#include "mqtt/MqttManager.h"
 
 const char* WIFI_SSID = "IOT-ESP32-001";
 const char* WIFI_PASSWORD = "IotConfig123";
+
+TelemetryManager telemetry;
+
+MqttManager mqttManager(
+    "192.168.100.5",  // IP do broker Mosquitto
+    1883,             // Porta MQTT
+    "esp32-001",      // Identificador do dispositivo
+    telemetry
+);
 
 ConfigManager config;
 WiFiManager wifiManager;
@@ -55,6 +66,9 @@ void setup() {
 
         Serial.println("Modo de configuracao ativo.");
     }
+    mqttManager.setCredentials("iotuser", "1234");
+    // Inicia gerenciador MQTT
+    mqttManager.begin();
 }
 
 void loop() {
@@ -62,4 +76,6 @@ void loop() {
     webServer.handleClient();
 
     wifiManager.update();
+
+    mqttManager.update();
 }
