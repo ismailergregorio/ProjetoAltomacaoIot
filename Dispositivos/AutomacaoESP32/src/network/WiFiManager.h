@@ -4,8 +4,10 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
+#include <ArduinoJson.h>
 
-class WiFiManager {
+class WiFiManager
+{
 private:
     bool connecting = false;
     bool apActive = true;
@@ -28,9 +30,11 @@ private:
     const unsigned int maxReconnectAttempts = 3;
 
     // Inicia ou restaura o Access Point
-    void startAccessPoint() {
+    void startAccessPoint()
+    {
 
-        if (apActive) return;
+        if (apActive)
+            return;
 
         WiFi.mode(WIFI_AP_STA);
 
@@ -42,24 +46,28 @@ private:
 
         bool started = WiFi.softAP(
             apSSID.c_str(),
-            apPassword.c_str()
-        );
+            apPassword.c_str());
 
-        if (started) {
+        if (started)
+        {
             apActive = true;
 
             Serial.println("Access Point restaurado!");
             Serial.print("IP: ");
             Serial.println(WiFi.softAPIP());
-        } else {
+        }
+        else
+        {
             Serial.println("Falha ao restaurar Access Point.");
         }
     }
 
     // Desativa o Access Point
-    void stopAccessPoint() {
+    void stopAccessPoint()
+    {
 
-        if (!apActive) return;
+        if (!apActive)
+            return;
 
         WiFi.softAPdisconnect(true);
         WiFi.mode(WIFI_STA);
@@ -70,11 +78,10 @@ private:
     }
 
 public:
-
     void setAccessPoint(
-        const String& ssid,
-        const String& password
-    ) {
+        const String &ssid,
+        const String &password)
+    {
         apSSID = ssid;
         apPassword = password;
 
@@ -85,9 +92,9 @@ public:
 
     // Inicia conexão com Wi-Fi externo
     void connect(
-        const String& ssid,
-        const String& password
-    ) {
+        const String &ssid,
+        const String &password)
+    {
         staSSID = ssid;
         staPassword = password;
 
@@ -97,8 +104,7 @@ public:
 
         WiFi.begin(
             staSSID.c_str(),
-            staPassword.c_str()
-        );
+            staPassword.c_str());
 
         connecting = true;
         connectionStart = millis();
@@ -109,14 +115,17 @@ public:
     }
 
     // Gerencia conexão e reconexão
-    void update() {
+    void update()
+    {
 
         unsigned long now = millis();
 
         // Verifica conexão estabelecida
-        if (WiFi.status() == WL_CONNECTED) {
+        if (WiFi.status() == WL_CONNECTED)
+        {
 
-            if (connecting || reconnectAttempts > 0) {
+            if (connecting || reconnectAttempts > 0)
+            {
                 Serial.println("Wi-Fi conectado!");
                 Serial.print("IP: ");
                 Serial.println(WiFi.localIP());
@@ -131,9 +140,11 @@ public:
         }
 
         // Aguarda a primeira tentativa de conexão
-        if (connecting) {
+        if (connecting)
+        {
 
-            if (now - connectionStart >= connectionTimeout) {
+            if (now - connectionStart >= connectionTimeout)
+            {
 
                 connecting = false;
 
@@ -147,12 +158,14 @@ public:
         }
 
         // Sem credenciais, não tenta reconectar
-        if (!hasCredentials) {
+        if (!hasCredentials)
+        {
             return;
         }
 
         // Aguarda o intervalo entre tentativas
-        if (now - lastReconnectAttempt < reconnectInterval) {
+        if (now - lastReconnectAttempt < reconnectInterval)
+        {
             return;
         }
 
@@ -166,29 +179,81 @@ public:
         WiFi.reconnect();
 
         // Após três tentativas, restaura o AP
-        if (reconnectAttempts >= maxReconnectAttempts) {
+        if (reconnectAttempts >= maxReconnectAttempts)
+        {
 
-            if (!apActive) {
+            if (!apActive)
+            {
                 Serial.println("Restaurando Access Point para configuracao...");
                 startAccessPoint();
             }
         }
     }
 
-    bool isConnected() {
+    bool isConnected()
+    {
         return WiFi.status() == WL_CONNECTED;
     }
 
-    bool isConnecting() {
+    bool isConnecting()
+    {
         return connecting;
     }
 
-    bool isAPActive() {
+    bool isAPActive()
+    {
         return apActive;
     }
 
-    String getLocalIP() {
+    String getLocalIP()
+    {
         return WiFi.localIP().toString();
+    }
+
+    String redesDisponiveis()
+    {
+        JsonDocument doc;
+
+        JsonArray redes = doc["redes"].to<JsonArray>();
+
+        Serial.println("Procurando redes Wi-Fi...");
+
+        int quantidade = WiFi.scanNetworks();
+
+        doc["total"] = quantidade;
+
+        if (quantidade < 0)
+        {
+            doc["success"] = false;
+            doc["message"] = "Erro ao procurar redes Wi-Fi.";
+        }
+        else
+        {
+            doc["success"] = true;
+
+            for (int i = 0; i < quantidade; i++)
+            {
+                JsonObject rede = redes.add<JsonObject>();
+
+                rede["ssid"] = WiFi.SSID(i);
+                rede["rssi"] = WiFi.RSSI(i);
+                rede["channel"] = WiFi.channel(i);
+                rede["encryption"] = (int)WiFi.encryptionType(i);
+
+                delay(10);
+            }
+
+            doc["message"] = quantidade == 0
+                                 ? "Nenhuma rede encontrada."
+                                 : "Redes encontradas.";
+        }
+
+        WiFi.scanDelete();
+
+        String response;
+        serializeJson(doc, response);
+
+        return response;
     }
 };
 

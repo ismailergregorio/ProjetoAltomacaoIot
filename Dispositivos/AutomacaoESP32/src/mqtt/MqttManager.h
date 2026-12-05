@@ -9,14 +9,16 @@
 
 #include "../telemetry/TelemetryManager.h"
 
-class MqttManager {
+class MqttManager
+{
 private:
     WiFiClient wifiClient;
     PubSubClient mqttClient;
-    TelemetryManager& telemetry;
+    TelemetryManager &telemetry;
 
     String brokerAddress;
     String deviceId;
+    int brokerPort; 
     String username;
     String password;
 
@@ -31,25 +33,29 @@ private:
     const unsigned long reconnectInterval = 5000;
     const unsigned long telemetryInterval = 10000;
 
-    static MqttManager*& instance() {
-        static MqttManager* pointer = nullptr;
+    static MqttManager *&instance()
+    {
+        static MqttManager *pointer = nullptr;
         return pointer;
     }
 
-    static void mqttCallback(char* topic, byte* payload, unsigned int length) {
-        if (instance() != nullptr) {
+    static void mqttCallback(char *topic, byte *payload, unsigned int length)
+    {
+        if (instance() != nullptr)
+        {
             instance()->handleMessage(topic, payload, length);
         }
     }
 
     // Publica uma resposta simples
     bool publishResponse(
-        const String& commandId,
-        const String& command,
+        const String &commandId,
+        const String &command,
         bool success,
-        const String& message
-    ) {
-        if (!mqttClient.connected()) {
+        const String &message)
+    {
+        if (!mqttClient.connected())
+        {
             Serial.println("MQTT desconectado. Resposta nao enviada.");
             return false;
         }
@@ -66,13 +72,15 @@ private:
 
         bool published = mqttClient.publish(
             responseTopic.c_str(),
-            response.c_str()
-        );
+            response.c_str());
 
-        if (published) {
+        if (published)
+        {
             Serial.println("Resposta MQTT enviada:");
             Serial.println(response);
-        } else {
+        }
+        else
+        {
             Serial.println("Falha ao publicar resposta MQTT.");
         }
 
@@ -80,8 +88,10 @@ private:
     }
 
     // Publica telemetria
-    bool publishTelemetry() {
-        if (!mqttClient.connected()) {
+    bool publishTelemetry()
+    {
+        if (!mqttClient.connected())
+        {
             Serial.println("MQTT desconectado. Telemetria nao enviada.");
             return false;
         }
@@ -90,13 +100,15 @@ private:
 
         bool published = mqttClient.publish(
             telemetryTopic.c_str(),
-            payload.c_str()
-        );
+            payload.c_str());
 
-        if (published) {
+        if (published)
+        {
             Serial.println("Telemetria publicada:");
             Serial.println(payload);
-        } else {
+        }
+        else
+        {
             Serial.println("Falha ao publicar telemetria.");
         }
 
@@ -104,7 +116,8 @@ private:
     }
 
     // Consulta status do dispositivo
-    void handleGetStatus(const String& commandId) {
+    void handleGetStatus(const String &commandId)
+    {
         JsonDocument response;
 
         response["id"] = commandId;
@@ -118,8 +131,8 @@ private:
 
         data["wifi_connected"] = connected;
         data["ip"] = connected
-            ? WiFi.localIP().toString()
-            : WiFi.softAPIP().toString();
+                         ? WiFi.localIP().toString()
+                         : WiFi.softAPIP().toString();
 
         data["wifi_rssi"] = connected ? WiFi.RSSI() : 0;
         data["uptime_seconds"] = millis() / 1000;
@@ -129,33 +142,37 @@ private:
 
         bool published = mqttClient.publish(
             responseTopic.c_str(),
-            payload.c_str()
-        );
+            payload.c_str());
 
-        if (published) {
+        if (published)
+        {
             Serial.println("Status enviado:");
             Serial.println(payload);
-        } else {
+        }
+        else
+        {
             Serial.println("Falha ao publicar status.");
         }
     }
 
     // Processa mensagens recebidas
     void handleMessage(
-        char* topic,
-        byte* payload,
-        unsigned int length
-    ) {
+        char *topic,
+        byte *payload,
+        unsigned int length)
+    {
         String receivedTopic = String(topic);
 
-        if (receivedTopic != commandTopic) {
+        if (receivedTopic != commandTopic)
+        {
             return;
         }
 
         String message;
         message.reserve(length + 1);
 
-        for (unsigned int i = 0; i < length; i++) {
+        for (unsigned int i = 0; i < length; i++)
+        {
             message += (char)payload[i];
         }
 
@@ -167,36 +184,37 @@ private:
         DeserializationError error = deserializeJson(doc, message);
 
         // Valida o JSON
-        if (error) {
+        if (error)
+        {
             Serial.println("Erro: JSON invalido.");
 
             publishResponse(
                 "",
                 "",
                 false,
-                "JSON invalido."
-            );
+                "JSON invalido.");
 
             return;
         }
 
         // Exige um objeto JSON
-        if (!doc.is<JsonObject>()) {
+        if (!doc.is<JsonObject>())
+        {
             Serial.println("Erro: JSON deve ser um objeto.");
 
             publishResponse(
                 "",
                 "",
                 false,
-                "Payload deve ser um objeto JSON."
-            );
+                "Payload deve ser um objeto JSON.");
 
             return;
         }
 
         // Valida os campos obrigatorios
-        if (!doc["id"].is<const char*>() ||
-            !doc["command"].is<const char*>()) {
+        if (!doc["id"].is<const char *>() ||
+            !doc["command"].is<const char *>())
+        {
 
             Serial.println("Erro: campos obrigatorios ausentes.");
 
@@ -204,8 +222,7 @@ private:
                 "",
                 "",
                 false,
-                "Campos id e command sao obrigatorios."
-            );
+                "Campos id e command sao obrigatorios.");
 
             return;
         }
@@ -217,7 +234,8 @@ private:
         if (commandId.length() == 0 ||
             commandId.length() > 64 ||
             command.length() == 0 ||
-            command.length() > 32) {
+            command.length() > 32)
+        {
 
             Serial.println("Erro: id ou command invalido.");
 
@@ -225,27 +243,28 @@ private:
                 commandId,
                 command,
                 false,
-                "ID ou comando invalido."
-            );
+                "ID ou comando invalido.");
 
             return;
         }
 
         // Executa os comandos reconhecidos
-        if (command == "ping") {
+        if (command == "ping")
+        {
 
             publishResponse(
                 commandId,
                 command,
                 true,
-                "pong"
-            );
-
-        } else if (command == "get_status") {
+                "pong");
+        }
+        else if (command == "get_status")
+        {
 
             handleGetStatus(commandId);
-
-        } else if (command == "get_telemetry") {
+        }
+        else if (command == "get_telemetry")
+        {
 
             bool published = publishTelemetry();
 
@@ -255,10 +274,10 @@ private:
                 published,
                 published
                     ? "Telemetria publicada."
-                    : "Falha ao publicar telemetria."
-            );
-
-        } else {
+                    : "Falha ao publicar telemetria.");
+        }
+        else
+        {
 
             Serial.println("Comando nao reconhecido.");
 
@@ -266,14 +285,15 @@ private:
                 commandId,
                 command,
                 false,
-                "Comando nao reconhecido."
-            );
+                "Comando nao reconhecido.");
         }
     }
 
     // Conecta ao broker
-    void connectMqtt() {
-        if (WiFi.status() != WL_CONNECTED) {
+    void connectMqtt()
+    {
+        if (WiFi.status() != WL_CONNECTED)
+        {
             return;
         }
 
@@ -283,7 +303,8 @@ private:
 
         bool connected;
 
-        if (username.length() > 0) {
+        if (username.length() > 0)
+        {
 
             connected = mqttClient.connect(
                 clientId.c_str(),
@@ -292,43 +313,45 @@ private:
                 statusTopic.c_str(),
                 1,
                 true,
-                "offline"
-            );
-
-        } else {
+                "offline");
+        }
+        else
+        {
 
             connected = mqttClient.connect(
                 clientId.c_str(),
                 statusTopic.c_str(),
                 1,
                 true,
-                "offline"
-            );
+                "offline");
         }
 
-        if (connected) {
+        if (connected)
+        {
             Serial.println("MQTT conectado!");
 
             mqttClient.publish(
                 statusTopic.c_str(),
                 "online",
-                true
-            );
+                true);
 
             bool subscribed = mqttClient.subscribe(
                 commandTopic.c_str(),
-                1
-            );
+                1);
 
-            if (subscribed) {
+            if (subscribed)
+            {
                 Serial.println("Inscrito no topico de comandos!");
-            } else {
+            }
+            else
+            {
                 Serial.println("Falha ao assinar topico de comandos.");
             }
 
             publishTelemetry();
-
-        } else {
+        }
+        else
+        {
             Serial.print("Falha MQTT. Estado: ");
             Serial.println(mqttClient.state());
         }
@@ -336,22 +359,23 @@ private:
 
 public:
     MqttManager(
-        const String& broker,
+        const String &broker,
         int port,
-        const String& id,
-        TelemetryManager& telemetryManager
-    )
+        const String &id,
+        TelemetryManager &telemetryManager)
         : mqttClient(wifiClient),
           telemetry(telemetryManager),
           brokerAddress(broker),
-          deviceId(id) {
+          brokerPort(port),
+          deviceId(id)
+    {
 
         telemetryTopic = "iot/" + deviceId + "/telemetry";
         statusTopic = "iot/" + deviceId + "/status";
         commandTopic = "iot/" + deviceId + "/command";
         responseTopic = "iot/" + deviceId + "/response";
 
-        mqttClient.setServer(brokerAddress.c_str(), port);
+        mqttClient.setServer(brokerAddress.c_str(), brokerPort);
         mqttClient.setBufferSize(512);
         mqttClient.setCallback(mqttCallback);
 
@@ -359,27 +383,32 @@ public:
     }
 
     void setCredentials(
-        const String& user,
-        const String& pass
-    ) {
+        const String &user,
+        const String &pass)
+    {
         username = user;
         password = pass;
     }
 
-    void begin() {
+    void begin()
+    {
         Serial.println("Gerenciador MQTT inicializado.");
     }
 
-    void update() {
-        if (WiFi.status() != WL_CONNECTED) {
+    void update()
+    {
+        if (WiFi.status() != WL_CONNECTED)
+        {
             return;
         }
 
-        if (!mqttClient.connected()) {
+        if (!mqttClient.connected())
+        {
 
             unsigned long now = millis();
 
-            if (now - lastReconnectAttempt >= reconnectInterval) {
+            if (now - lastReconnectAttempt >= reconnectInterval)
+            {
                 lastReconnectAttempt = now;
                 connectMqtt();
             }
@@ -391,14 +420,39 @@ public:
 
         unsigned long now = millis();
 
-        if (now - lastTelemetryPublish >= telemetryInterval) {
+        if (now - lastTelemetryPublish >= telemetryInterval)
+        {
             lastTelemetryPublish = now;
             publishTelemetry();
         }
     }
 
-    bool isConnected() {
+    bool isConnected()
+    {
         return mqttClient.connected();
+    }
+    String getConfig()
+    {
+        JsonDocument doc;
+
+        doc["broker_address"] = brokerAddress;
+        doc["port"] = brokerPort;
+        doc["device_id"] = deviceId;
+
+        doc["username"] = username;
+        doc["password_configured"] = username.length() > 0;
+
+        doc["telemetry_topic"] = telemetryTopic;
+        doc["status_topic"] = statusTopic;
+        doc["command_topic"] = commandTopic;
+        doc["response_topic"] = responseTopic;
+
+        doc["connected"] = mqttClient.connected();
+
+        String response;
+        serializeJson(doc, response);
+
+        return response;
     }
 };
 

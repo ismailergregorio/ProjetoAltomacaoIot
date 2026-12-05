@@ -12,57 +12,80 @@
 #include "../config/ConfigManager.h"
 #include "../network/WiFiManager.h"
 #include "../telemetry/TelemetryManager.h"
+#include "../device/ThisDevice.h"
+#include "../mqtt/MqttManager.h"
 
-class WebServerManager {
+class WebServerManager
+{
 
 private:
-
     WebServer server;
-    ConfigManager& config;
-    WiFiManager& wifiManager;
+    ConfigManager &config;
+    WiFiManager &wifiManager;
+    MqttManager &mqttManager;
+    ThisDevice thisDevice;
 
     String apSSID;
     String apPassword;
 
     // Identifica o tipo de arquivo
-    String getContentType(const String& filename) {
+    String getContentType(const String &filename)
+    {
 
-        if (filename.endsWith(".html")) return "text/html";
-        if (filename.endsWith(".css")) return "text/css";
-        if (filename.endsWith(".js")) return "application/javascript";
-        if (filename.endsWith(".json")) return "application/json";
-        if (filename.endsWith(".png")) return "image/png";
-        if (filename.endsWith(".jpg")) return "image/jpeg";
-        if (filename.endsWith(".jpeg")) return "image/jpeg";
-        if (filename.endsWith(".gif")) return "image/gif";
-        if (filename.endsWith(".svg")) return "image/svg+xml";
-        if (filename.endsWith(".ico")) return "image/x-icon";
-        if (filename.endsWith(".woff")) return "font/woff";
-        if (filename.endsWith(".woff2")) return "font/woff2";
-        if (filename.endsWith(".ttf")) return "font/ttf";
+        if (filename.endsWith(".html"))
+            return "text/html";
+        if (filename.endsWith(".css"))
+            return "text/css";
+        if (filename.endsWith(".js"))
+            return "application/javascript";
+        if (filename.endsWith(".json"))
+            return "application/json";
+        if (filename.endsWith(".png"))
+            return "image/png";
+        if (filename.endsWith(".jpg"))
+            return "image/jpeg";
+        if (filename.endsWith(".jpeg"))
+            return "image/jpeg";
+        if (filename.endsWith(".gif"))
+            return "image/gif";
+        if (filename.endsWith(".svg"))
+            return "image/svg+xml";
+        if (filename.endsWith(".ico"))
+            return "image/x-icon";
+        if (filename.endsWith(".woff"))
+            return "font/woff";
+        if (filename.endsWith(".woff2"))
+            return "font/woff2";
+        if (filename.endsWith(".ttf"))
+            return "font/ttf";
 
         return "application/octet-stream";
     }
 
     // Disponibiliza os arquivos do LittleFS
-    void handleStaticFile() {
+    void handleStaticFile()
+    {
 
         String path = server.uri();
 
         // Impede tentativa de acessar caminhos superiores
-        if (path.indexOf("..") >= 0) {
+        if (path.indexOf("..") >= 0)
+        {
             server.send(400, "text/plain", "Caminho invalido");
             return;
         }
 
-        if (path == "/") {
+        if (path == "/")
+        {
             path = "/index.html";
         }
 
         File file = LittleFS.open(path, "r");
 
-        if (!file || file.isDirectory()) {
-            if (file) file.close();
+        if (!file || file.isDirectory())
+        {
+            if (file)
+                file.close();
 
             server.send(404, "text/plain", "Arquivo nao encontrado");
             return;
@@ -76,25 +99,45 @@ private:
     }
 
 public:
-
     WebServerManager(
-        ConfigManager& configManager,
-        WiFiManager& wifi,
-        const String& networkSSID,
-        const String& networkPassword
-    ) :
-        server(80),
-        config(configManager),
-        wifiManager(wifi),
-        apSSID(networkSSID),
-        apPassword(networkPassword) {}
+        ConfigManager &configManager,
+        WiFiManager &wifi,
+        MqttManager &mqtt,
+        const String &networkSSID,
+        const String &networkPassword) : server(80),
+                                         config(configManager),
+                                         wifiManager(wifi),
+                                         apSSID(networkSSID),
+                                         apPassword(networkPassword),
+                                         mqttManager(mqtt)
+    {
+    }
 
-    void begin() {
+    void setCorsHeaders()
+    {
+        server.sendHeader("Access-Control-Allow-Origin", "*");
+
+        server.sendHeader(
+            "Access-Control-Allow-Methods",
+            "GET, POST, PUT, DELETE, OPTIONS");
+
+        server.sendHeader(
+            "Access-Control-Allow-Headers",
+            "Content-Type, Authorization, X-Device-Key");
+
+        server.sendHeader("Access-Control-Max-Age", "86400");
+    }
+
+    void begin()
+    {
 
         // Inicializa LittleFS
-        if (!LittleFS.begin(false)) {
+        if (!LittleFS.begin(false))
+        {
             Serial.println("Erro ao montar LittleFS!");
-        } else {
+        }
+        else
+        {
             Serial.println("LittleFS iniciado!");
 
             Serial.print("Espaco total: ");
@@ -105,13 +148,14 @@ public:
         }
 
         // Página inicial
-        server.on("/", HTTP_GET, [this]() {
-            handleStaticFile();
-        });
+        server.on("/", HTTP_GET, [this]()
+                  { handleStaticFile(); });
 
         // Configuração Wi-Fi
-        server.on("/api/wifi/config", HTTP_POST, [this]() {
-
+        server.on("/api/wifi/config", HTTP_POST, [this]()
+                  {
+            setCorsHeaders();
+            
             JsonDocument doc;
 
             DeserializationError error =
@@ -140,12 +184,12 @@ public:
             server.send(202, "application/json",
                 "{\"message\":\"Configuracao recebida. Conectando...\"}");
 
-            wifiManager.connect(ssid, password);
-        });
+            wifiManager.connect(ssid, password); });
 
         // Status Wi-Fi
-        server.on("/api/wifi/status", HTTP_GET, [this]() {
-
+        server.on("/api/wifi/status", HTTP_GET, [this]()
+                  {
+            setCorsHeaders();
             JsonDocument doc;
 
             doc["connected"] = wifiManager.isConnected();
@@ -155,64 +199,99 @@ public:
             String response;
             serializeJson(doc, response);
 
-            server.send(200, "application/json", response);
-        });
+            server.send(200, "application/json", response); });
 
         // Remover configuração Wi-Fi
-        server.on("/api/wifi/config", HTTP_DELETE, [this]() {
-
+        server.on("/api/wifi/config", HTTP_DELETE, [this]()
+                  {
+            setCorsHeaders();
             config.clearWiFiConfig();
 
             server.send(200, "application/json",
-                "{\"message\":\"Configuracao removida\"}");
-        });
+                "{\"message\":\"Configuracao removida\"}"); });
+
+        server.on("/api/wifi/scan", HTTP_GET, [this]()
+                  {
+            setCorsHeaders();
+            String response = wifiManager.redesDisponiveis();
+            server.send(200, "application/json", response); });
 
         // Telemetria
-        registerTelemetryRoute();
+        server.on("/api/telemetry", HTTP_GET, [this]()
+                  {
+                    setCorsHeaders();
+                    TelemetryManager telemetry;
+
+                    String response = telemetry.getTelemetry();
+
+                    server.send(
+                          200,
+                          "application/json",
+                          response); });
+
+        // Informações do dispositivo
+        server.on("/api/device/info", HTTP_GET, [this]()
+                  {
+            setCorsHeaders();
+            JsonDocument doc;
+
+            doc["device_id"] = thisDevice.getDeviceId();
+            doc["device_name"] = thisDevice.getDeviceName();
+            doc["device_type"] = thisDevice.getDeviceType();
+
+            String response;
+            serializeJson(doc, response);
+
+            server.send(200, "application/json", response); });
+
+        // Configuração MQTT
+        server.on("/api/mqtt/config", HTTP_GET, [this]()
+                  {
+            setCorsHeaders();
+            String response = mqttManager.getConfig();
+            server.send(200, "application/json", response); });
 
         // Arquivos estáticos e rotas não encontradas
-        server.onNotFound([this]() {
+        server.onNotFound([this]()
+                          {
+        String path = server.uri();
 
-            String path = server.uri();
+        // Trata requisições CORS preflight
+        if (server.method() == HTTP_OPTIONS)
+        {
+            setCorsHeaders();
 
-            // APIs inexistentes continuam retornando JSON 404
-            if (path.startsWith("/api/")) {
-                server.send(404, "application/json",
-                    "{\"error\":\"Rota nao encontrada\"}");
-                return;
-            }
+            server.send(204);
 
-            // Arquivos HTML, CSS, JS, imagens etc.
-            handleStaticFile();
-        });
+            return;
+        }
+
+        // APIs inexistentes retornam JSON 404
+        if (path.startsWith("/api/"))
+        {
+            setCorsHeaders();
+
+            server.send(
+                404,
+                "application/json",
+                "{\"error\":\"Rota nao encontrada\"}"
+            );
+
+            return;
+        }
+
+    // Arquivos estáticos
+    handleStaticFile(); });
 
         server.begin();
 
         Serial.println("Servidor HTTP iniciado!");
     }
 
-    void handleClient() {
+    void handleClient()
+    {
         server.handleClient();
     }
-
-    // Rota de telemetria
-    void registerTelemetryRoute() {
-
-        server.on("/api/telemetry", HTTP_GET, [this]() {
-
-            TelemetryManager telemetry;
-
-            String response = telemetry.getTelemetry();
-
-            server.send(
-                200,
-                "application/json",
-                response
-            );
-
-        });
-    }
-
 };
 
 #endif
