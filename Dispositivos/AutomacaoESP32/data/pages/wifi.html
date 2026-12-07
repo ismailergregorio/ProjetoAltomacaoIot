@@ -3,31 +3,82 @@
     <h2>Configuração Wi-Fi</h2>
     <p>Pesquise redes próximas e configure a conexão do dispositivo.</p>
   </div>
+
+  <!-- REDE ATUALMENTE CONECTADA -->
+  <!-- REDE CONECTADA -->
   <div class="panel">
     <div class="panel-heading">
       <div>
-        <span class="section-icon"><i data-lucide="wifi"></i></span>
+        <span class="section-icon">
+          <i data-lucide="wifi"></i>
+        </span>
+        <h3>Rede conectada</h3>
+      </div>
+
+      <span id="wifi-connection-status" class="state-badge neutral">
+        Verificando...
+      </span>
+    </div>
+
+    <div class="detail-list">
+      <div>
+        <span>Nome da rede (SSID)</span>
+        <strong id="connected-ssid">--</strong>
+      </div>
+
+      <div>
+        <span>Endereço IP</span>
+        <strong id="connected-ip">--</strong>
+      </div>
+
+      <div>
+        <span>Intensidade do sinal</span>
+        <strong id="connected-rssi">--</strong>
+      </div>
+
+      <div>
+        <span>Qualidade do sinal</span>
+        <strong id="connected-quality">--</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- REDES DISPONÍVEIS -->
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="section-icon">
+          <i data-lucide="wifi"></i>
+        </span>
         <h3>Redes disponíveis</h3>
       </div>
+
       <button class="button button-outline" id="scan-wifi">
         <i data-lucide="refresh-cw"></i> Buscar redes
       </button>
     </div>
+
     <div id="network-list" class="network-list">
       <div class="empty-state">
         Clique em “Buscar redes” para localizar redes Wi-Fi próximas.
       </div>
     </div>
   </div>
+
+  <!-- CONECTAR A UMA REDE -->
   <div class="panel form-panel">
     <div class="panel-heading">
       <div>
-        <span class="section-icon"><i data-lucide="radio-tower"></i></span>
+        <span class="section-icon">
+          <i data-lucide="radio-tower"></i>
+        </span>
         <h3>Conectar a uma rede</h3>
       </div>
     </div>
+
     <form id="wifi-form">
       <label for="wifi-name">Nome da rede (SSID)</label>
+
       <input
         id="wifi-name"
         name="ssid"
@@ -36,7 +87,9 @@
         placeholder="Digite ou selecione uma rede"
         required
       />
+
       <label for="wifi-password">Senha</label>
+
       <div class="password-wrap">
         <input
           id="wifi-password"
@@ -44,7 +97,9 @@
           type="password"
           maxlength="64"
           placeholder="Senha da rede"
-        /><button
+        />
+
+        <button
           type="button"
           class="password-toggle"
           data-toggle="wifi-password"
@@ -52,10 +107,12 @@
           Mostrar
         </button>
       </div>
+
       <div class="form-hint">
         Após salvar, o dispositivo tentará conectar à rede informada. Mantenha o
         acesso ao dispositivo durante a configuração.
       </div>
+
       <div class="form-actions">
         <button class="button button-primary" type="submit">
           Salvar e conectar

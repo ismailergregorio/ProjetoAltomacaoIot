@@ -1,0 +1,169 @@
+<div>
+  <!-- CONFIGURAÇÃO MQTT ATUAL -->
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="section-icon">
+          <i data-lucide="radio-tower"></i>
+        </span>
+        <h3>Configuração MQTT atual</h3>
+      </div>
+
+      <span id="mqtt-current-state" class="state-badge neutral">
+        Verificando...
+      </span>
+    </div>
+
+    <div class="detail-list">
+      <div>
+        <span>Broker</span>
+        <strong id="mqtt-current-broker">--</strong>
+      </div>
+
+      <div>
+        <span>Porta</span>
+        <strong id="mqtt-current-port">--</strong>
+      </div>
+
+      <div>
+        <span>Client ID</span>
+        <strong id="mqtt-current-client">--</strong>
+      </div>
+
+      <div>
+        <span>Usuário</span>
+        <strong id="mqtt-current-user">--</strong>
+      </div>
+
+      <div>
+        <span>Senha configurada</span>
+        <strong id="mqtt-current-password">--</strong>
+      </div>
+
+      <div>
+        <span>Tópico de status</span>
+        <strong id="mqtt-current-status-topic">--</strong>
+      </div>
+
+      <div>
+        <span>Tópico de telemetria</span>
+        <strong id="mqtt-current-telemetry-topic">--</strong>
+      </div>
+
+      <div>
+        <span>Tópico de comandos</span>
+        <strong id="mqtt-current-command-topic">--</strong>
+      </div>
+
+      <div>
+        <span>Tópico de respostas</span>
+        <strong id="mqtt-current-response-topic">--</strong>
+      </div>
+    </div>
+  </div>
+  <div class="page-intro">
+    <h2>Configuração MQTT</h2>
+    <p>Informe os dados do broker para habilitar a comunicação MQTT.</p>
+  </div>
+  <div class="panel form-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="section-icon"><i data-lucide="radio-tower"></i></span>
+        <h3>Servidor MQTT</h3>
+      </div>
+      <span class="state-badge neutral" id="mqtt-form-state"
+        >Aguardando configuração</span
+      >
+    </div>
+    <form id="mqtt-form">
+      <div class="form-grid">
+        <div class="field-wide">
+          <label for="mqtt-server">Endereço do broker</label
+          ><input
+            id="mqtt-server"
+            name="host"
+            type="text"
+            placeholder="Ex.: 192.168.1.10 ou broker.local"
+            required
+          />
+        </div>
+        <div>
+          <label for="mqtt-port-input">Porta</label
+          ><input
+            id="mqtt-port-input"
+            name="port"
+            type="number"
+            min="1"
+            max="65535"
+            value="1883"
+            required
+          />
+        </div>
+        <div>
+          <label for="mqtt-client">Client ID</label
+          ><input
+            id="mqtt-client"
+            name="clientId"
+            type="text"
+            placeholder="esp-device-01"
+          />
+        </div>
+        <div>
+          <label for="mqtt-user">Usuário</label
+          ><input
+            id="mqtt-user"
+            name="username"
+            type="text"
+            placeholder="Usuário MQTT"
+          />
+        </div>
+        <div>
+          <label for="mqtt-password">Senha</label>
+          <div class="password-wrap">
+            <input
+              id="mqtt-password"
+              name="password"
+              type="password"
+              placeholder="Senha MQTT"
+            /><button
+              type="button"
+              class="password-toggle"
+              data-toggle="mqtt-password"
+            >
+              Mostrar
+            </button>
+          </div>
+        </div>
+        <div class="field-wide">
+          <label for="mqtt-publish">Tópico de publicação</label
+          ><input
+            id="mqtt-publish"
+            name="publishTopic"
+            type="text"
+            placeholder="iot/dispositivo/status"
+          />
+        </div>
+        <div class="field-wide">
+          <label for="mqtt-subscribe">Tópico de assinatura</label
+          ><input
+            id="mqtt-subscribe"
+            name="subscribeTopic"
+            type="text"
+            placeholder="iot/dispositivo/comando"
+          />
+        </div>
+      </div>
+      <div class="form-hint">
+        As credenciais são enviadas ao dispositivo pela API local. Evite expor a
+        interface em redes não confiáveis.
+      </div>
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">
+          Salvar configuração</button
+        ><button class="button button-outline" type="button" id="test-mqtt">
+          Testar conexão
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

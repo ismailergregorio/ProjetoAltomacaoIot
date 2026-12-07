@@ -1,0 +1,36 @@
+<div>
+  <div class="page-intro">
+    <h2>Sistema</h2>
+    <p>Informações técnicas e ações administrativas do dispositivo.</p>
+  </div>
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="section-icon"><i data-lucide="cpu"></i></span>
+        <h3>Informações do dispositivo</h3>
+      </div>
+    </div>
+    <div class="detail-list">
+      <div><span>Plataforma</span><strong id="system-device">--</strong></div>
+      <div>
+        <span>Endereço IP do Access Point</span
+        ><strong id="system-ip">--</strong>
+      </div>
+      <div><span>Endereço MAC</span><strong id="system-mac">--</strong></div>
+      <div><span>Memória livre</span><strong id="system-heap">--</strong></div>
+      <div><span>Tempo ligado</span><strong id="system-uptime">--</strong></div>
+    </div>
+  </article>
+  <article class="panel danger-panel">
+    <div>
+      <h3>Reinicialização</h3>
+      <p>
+        Reinicia o microcontrolador. A conexão com esta página será interrompida
+        temporariamente.
+      </p>
+    </div>
+    <button class="button button-danger" id="restart-device">
+      Reiniciar dispositivo
+    </button>
+  </article>
+</div>

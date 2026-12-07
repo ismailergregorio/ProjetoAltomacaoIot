@@ -233,12 +233,28 @@ public:
         server.on("/api/device/info", HTTP_GET, [this]()
                   {
             setCorsHeaders();
+
             JsonDocument doc;
 
+            // Identificação do dispositivo
             doc["device_id"] = thisDevice.getDeviceId();
             doc["device_name"] = thisDevice.getDeviceName();
             doc["device_type"] = thisDevice.getDeviceType();
 
+            // Informações da plataforma
+            doc["platform"] = ESP.getChipModel();
+
+            // Rede Wi-Fi
+            doc["ap_ip"] = WiFi.softAPIP().toString();
+            doc["mac_address"] = WiFi.softAPmacAddress();
+
+            // Memória livre em KB
+            doc["free_heap_kb"] = ESP.getFreeHeap() / 1024;
+
+            // Tempo ligado em segundos
+            doc["uptime_seconds"] = millis() / 1000;
+
+            // Serialização
             String response;
             serializeJson(doc, response);
 

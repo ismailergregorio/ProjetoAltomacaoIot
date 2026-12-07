@@ -113,6 +113,12 @@ export function MonitorMQTT(dados) {
 
     const port = document.getElementById("mqtt-port");
     port.textContent = dados.port || "N/A";
+
+    const topco_pub = document.getElementById("mqtt-pub");
+    topco_pub.textContent = dados.status_topic || "N/A";
+
+    const topico_sub = document.getElementById("mqtt-sub");
+    topico_sub.textContent = dados.command_topic || "N/A";
   } catch (error) {
     console.error("Erro ao monitorar MQTT:", error);
   }

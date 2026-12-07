@@ -1,0 +1,55 @@
+<div>
+  <div class="page-intro">
+    <h2>Telemetria</h2>
+    <p>Indicadores atualizados periodicamente pelo dispositivo.</p>
+  </div>
+  <div class="metric-grid telemetry-page-grid">
+    <article class="metric-card">
+      <div class="metric-head">
+        <span>Memória livre</span
+        ><b class="metric-icon cyan"><i data-lucide="memory-stick"></i></b>
+      </div>
+      <strong id="detail-heap">--</strong><small>Heap disponível</small>
+    </article>
+    <article class="metric-card">
+      <div class="metric-head">
+        <span>Sinal Wi-Fi</span
+        ><b class="metric-icon green"><i data-lucide="signal"></i></b>
+      </div>
+      <strong id="detail-rssi">--</strong><small>Potência recebida (dBm)</small>
+    </article>
+    <article class="metric-card">
+      <div class="metric-head">
+        <span>Tempo ligado</span
+        ><b class="metric-icon violet"><i data-lucide="clock-3"></i></b>
+      </div>
+      <strong id="detail-uptime">--</strong><small>Desde o boot</small>
+    </article>
+    <article class="metric-card">
+      <div class="metric-head">
+        <span>Clientes AP</span
+        ><b class="metric-icon blue"><i data-lucide="cpu"></i></b>
+      </div>
+      <strong id="detail-clients">--</strong><small>Estações conectadas</small>
+    </article>
+  </div>
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="section-icon"><i data-lucide="radio-tower"></i></span>
+        <h3>Estado da comunicação</h3>
+      </div>
+    </div>
+    <div class="detail-list">
+      <div><span>Servidor HTTP</span><strong id="http-status">--</strong></div>
+      <div>
+        <span>Wi-Fi externo</span><strong id="external-status">--</strong>
+      </div>
+      <div><span>MQTT</span><strong id="detail-mqtt-status">--</strong></div>
+      <div>
+        <span>Última atualização</span
+        ><strong id="detail-last-update">--</strong>
+      </div>
+    </div>
+  </article>
+</div>

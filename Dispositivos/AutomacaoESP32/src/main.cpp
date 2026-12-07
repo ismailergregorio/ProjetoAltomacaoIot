@@ -72,6 +72,7 @@ void setup() {
 
         Serial.println("Modo de configuracao ativo.");
     }
+    
     mqttManager.setCredentials("iotuser", "1234");
     // Inicia gerenciador MQTT
     mqttManager.begin();

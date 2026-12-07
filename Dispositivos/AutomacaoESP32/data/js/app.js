@@ -3,21 +3,31 @@ import { MontInfoDecice ,MontTelemetria, MonitorWifi,MonitorMQTT,MonitorTelemetr
 import { obterDados } from "./data/obterDados.js";
 import { carregarPagina } from "./Pages/carregaPage.js";
 import {iniciarWifi} from "./js_wifi.js";
+import {iniciarMqtt} from "./js_mqtt.js";
+import {iniciarTelemetria } from "./js_telemetria.js";
+import {iniciarSistema} from "./js_sytem.js"
 
 
 await carregarPagina("./pages/wifi.html","page-wifi");
+await carregarPagina("./pages/mqtt.html","page-mqtt");
+await carregarPagina("./pages/telemetria.html","page-telemetry");
+await carregarPagina("./pages/systen.html","page-system");
 
 async function iniciarAplicacao() {
 
     await iniciarContador();
-
-    const dados = getDados();
+    const dados =  getDados();
 
     MontInfoDecice(dados.dispositivo);
     MontTelemetria(dados.telemetria);
     MonitorWifi(dados.telemetria, dados.wifi);
     MonitorMQTT(dados.mqtt);
     MonitorTelemetria(dados.telemetria);
+
+    iniciarWifi(dados.telemetria);
+    iniciarMqtt(dados.mqtt);
+    iniciarTelemetria(dados.telemetria,dados.mqtt)
+    iniciarSistema(dados.dispositivo)
 }
 
 iniciarAplicacao();
@@ -28,8 +38,6 @@ const btnAtualizar = document.getElementById("refresh-button");
 btnAtualizar.addEventListener ("click", async () => {
     iniciarAplicacao();
 });
-
-iniciarWifi();
 
 
 // ==========================================
@@ -53,10 +61,10 @@ function navigate(page) {
     system: "Sistema",
   };
 
-  setText("page-title", titles[page] || "ESP Manager");
+//   setText("page-title", titles[page] || "ESP Manager");
 
-  $("sidebar")?.classList.remove("open");
-  $("mobile-overlay")?.classList.remove("show");
+//   $("sidebar")?.classList.remove("open");
+//   $("mobile-overlay")?.classList.remove("show");
 }
 
 document.querySelectorAll(".nav-link").forEach((button) => {
